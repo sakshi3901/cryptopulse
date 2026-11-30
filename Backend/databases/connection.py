@@ -4,6 +4,15 @@ import os
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
+if not DATABASE_URL:
+    raise ValueError("DATABASE_URL is missing")
+
+DATABASE_URL = DATABASE_URL.replace(
+    "postgresql://",
+    "postgresql+psycopg://",
+    1
+)
+
 # Connection manager
 engine = create_engine(DATABASE_URL)
 
