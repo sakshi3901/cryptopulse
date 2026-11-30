@@ -24,7 +24,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(login_router)
+app.include_router(login_router, prefix='/auth')
 app.include_router(live_data_router, prefix="/live")
 
 Base.metadata.create_all(
