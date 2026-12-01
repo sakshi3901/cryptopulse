@@ -1,242 +1,94 @@
-# 🚀 Crypto Market Dashboard
+# CryptoPulse
 
-A production-inspired **real-time cryptocurrency market dashboard** built with **Next.js, TypeScript, FastAPI, and WebSockets**.
+A real-time crypto candlestick dashboard. Live market data from Delta Exchange is streamed through a Python backend over WebSocket to a Next.js frontend, so the chart updates as ticks arrive instead of polling the server every second.
 
-The application streams live cryptocurrency market data from **Delta Exchange** through a centralized backend WebSocket service. Users authenticate using **Google OAuth**, receive a **JWT** for secure API access, and view real-time market updates without directly connecting to the exchange.
-
-The project is designed with scalability and maintainability in mind by separating authentication, WebSocket communication, and frontend rendering into distinct layers.
+**Live site:** https://cryptopulse-lemon-delta.vercel.app
 
 ---
 
-# ✨ Features
+## What it does
 
-## Authentication
+- Streams tick-by-tick market data from the Delta Exchange WebSocket feed
+- Pushes updates to connected clients over WebSocket, so the candlestick chart updates every second without polling
+- Email and password sign-up and login with JWT
+- Stores user accounts in PostgreSQL 
 
-* Google OAuth Sign-In
-* JWT-based Authentication
-* Protected Routes
-* Secure User Sessions
+## Architecture
 
-## Real-Time Market Data
+```
+Delta Exchange (WebSocket feed)
+            |
+            v
+  Python backend.      FastAPI
+     |                    |
+     | WebSocket          | SQL
+     v                    v
+Next.js frontend      PostgreSQL
+(candlestick chart)   (users)
+```
 
-* Live cryptocurrency prices
-* Backend WebSocket proxy
-* Automatic reconnection handling
-* Broadcast updates to all connected clients
+**Data flow:** the backend keeps one connection to Delta Exchange and relays price updates to every connected browser. The browser never calls the exchange directly.
 
-## Dashboard
+## Tech stack
 
-* Live market overview
-* Responsive UI
-* Real-time price updates
-* Fast client-side rendering
+| Layer | Tools |
+|---|---|
+| Frontend | Next.js, TypeScript, Lightweight Chart|
+| Backend | Python FastAPI |
+| Database | PostgreSQL |
+| Realtime | WebSocket |
+| Auth | JWT (email and password) |
+| Deployment | Vercel (frontend), Render (backend), Docker |
 
-## Backend
+## Design decisions
 
-* REST APIs using FastAPI
-* WebSocket server
-* JWT authentication middleware
-* Modular project architecture
+- **WebSocket instead of polling.** With polling, every client sends a request each second. With a server push, the server sends data only when something changes, which cuts network overhead and keeps the chart smoother.
+- **One upstream connection.** The backend holds a single exchange connection and fans data out to clients, rather than opening one exchange connection per user.
 
-## Deployment
+## Project status
 
-* Dockerized application
-* Frontend deployed on Vercel
-* Backend deployed on Render
+Done:
+- [x] Live candlestick chart over WebSocket
+- [x] Email/password authentication with JWT
+- [x] Dockerfile
 
----
+In progress:
+- [ ] Refresh-token rotation and revocation
+- [ ] Rate limiting on login and register, strict CORS, input validation
+- [ ] Automated tests (expired and tampered tokens, users cannot read each other's data)
+- [ ] Public demo mode (no login)
 
-# 🏗️ System Architecture
+Planned:
+- [ ] Price alerts: a worker checks each live tick against stored alerts and notifies the user exactly once
+- [ ] WebSocket reconnect with exponential backoff
 
-                   Delta Exchange
-                          │
-                  WebSocket Connection
-                          │
-                 FastAPI Backend Server
-                 ┌────────────────────┐
-                 │  Authentication    │
-                 │  REST APIs         │
-                 │  WebSocket Manager │
-                 └────────────────────┘
-                          │
-               Broadcast Live Updates
-                          │
-                    Next.js Frontend
-                          │
-                     Authenticated User
-
----
-
-# 🛠 Tech Stack
-
-## Frontend
-
-* Next.js
-* TypeScript
-* React
-* Tailwind CSS
-* WebSocket API
-
-## Backend
-
-* Python
-* FastAPI
-* WebSockets
-* JWT Authentication
-* Google OAuth
-
-## DevOps
-
-* Docker
-* Vercel
-* Render
-
----
-
-# 🔐 Authentication Flow
-
-User
-   │
-   ▼
-Google OAuth
-   │
-   ▼
-FastAPI verifies Google token
-   │
-   ▼
-Generate JWT
-   │
-   ▼
-Frontend stores JWT
-   │
-   ▼
-Authenticated API Requests
-
----
-
-# ⚡ Real-Time Data Flow
-
-Delta Exchange
-      │
-      ▼
-Single Backend WebSocket Connection
-      │
-      ▼
-Process Incoming Messages
-      │
-      ▼
-Broadcast to Connected Clients
-      │
-      ▼
-Next.js Dashboard Updates Instantly
-
----
-
-# 🚀 Getting Started
-
-## Clone the repository
+## Run it locally
 
 ```bash
-git clone https://github.com/<your-username>/crypto-dashboard.git
+# 1. Clone
+git clone https://github.com/sakshi3901/cryptopulse.git
+cd cryptopulse
+
+# 2. Configure environment
+cp .env.example .env
+
+# 3. Start
 ```
 
-```bash
-cd crypto-dashboard
+Environment variables (names only):
+
+```
+DATABASE_URL=
+JWT_SECRET=
 ```
 
----
+## Security notes
 
-## Backend
+- Secrets are read from environment variables and are never committed. `.env` is listed in `.gitignore`.
+- Passwords are stored hashed using bcrypt. 
+- Known gaps are listed under "In progress" above.
 
-```bash
-cd backend
+## Author
 
-python -m venv venv
-
-source venv/bin/activate
-```
-
-Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-Create a `.env` file
-
-```env
-JWT_SECRET=your_secret
-GOOGLE_CLIENT_ID=your_google_client_id
-DELTA_WS_URL=your_delta_websocket_url
-```
-
-Run the server
-
-```bash
-uvicorn app.main:app --reload
-```
-
----
-
-## Frontend
-
-```bash
-cd frontend
-
-npm install
-
-npm run dev
-```
-
----
-
-# 🐳 Docker
-
-Build
-
-```bash
-docker compose build
-```
-
-Run
-
-```bash
-docker compose up
-```
-
----
-
-# 🌐 Deployment
-
-| Service  | Platform |
-| -------- | -------- |
-| Frontend | Vercel   |
-| Backend  | Render   |
-
----
-
-# 🔒 Security
-
-* Google OAuth Authentication
-* JWT Authorization
-* Protected API Routes
-* Environment Variable Management
-* Backend Authentication Middleware
-
----
-
-# 🔮 Future Improvements
-
-* PostgreSQL + SQLAlchemy
-* Redis Pub/Sub
-* Portfolio Tracking
-* Watchlists
-* Price Alerts
-* Candlestick Charts
-* GitHub Actions CI/CD
-* Unit & Integration Testing
-* API Rate Limiting
-* Structured Logging
-* Monitoring & Metrics
-
----
+Sakshi Mahadik, frontend engineer building real-time fintech interfaces.
+[LinkedIn](https://www.linkedin.com/in/sakshi-mahadik-7a998917a)
