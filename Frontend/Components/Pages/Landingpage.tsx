@@ -1,37 +1,9 @@
-import { GoogleLogin, type CredentialResponse } from '@react-oauth/google';
-import { toast } from '@heroui/react';
-import Cookies from "js-cookie"
 import { GoogleIcon, Logo } from '@/Components/Elements/Icons'
 import { LineChart, Wallet, BellRing, KeyRound, Zap, Radar, Network, Lock, Sparkles, Globe2, ArrowUpRight, TrendingUp, ShieldCheck } from "lucide-react";
+import Cookies from 'js-cookie'
 
 export default function Loginpage() {
     const root_url = process.env.NEXT_PUBLIC_ROOT_URL
-
-    const handleSuccess = async (credentials: CredentialResponse) => {
-        const token = credentials.credential
-        try {
-            const response = await fetch(root_url + "/auth",
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({ token }),
-                }
-            );
-
-            if (!response.ok) {
-                throw new Error(`Request failed with status ${response.status}`);
-            }
-
-            const data = await response.json();
-            Cookies.set('lt', JSON.stringify(data))
-            window.location.href = '/home'
-        } catch (error) {
-            console.error("Google authentication failed:", error);
-            throw error; // Re-throw so the caller can handle it
-        }
-    }
 
     const features = [
         {
@@ -97,6 +69,33 @@ export default function Loginpage() {
         }
     ];
 
+    const handleSubmit = async () => {
+        const loginData = {
+            email: "abc@gmail.com",
+            password: "abc@1234",
+            confirmPassword: "",
+        }
+
+        try {
+            const response = await fetch(root_url + `/auth/login`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(loginData),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Signup failed");
+            }
+
+            Cookies.set('lt', data.access_token)
+            window.location.href = "/home"
+        } catch { }
+    };
+
     return (
         <div className=''>
 
@@ -152,8 +151,12 @@ export default function Loginpage() {
                         </p>
 
                         <div className="mt-10 flex flex-wrap items-center gap-4">
-                            <div onClick={() => window.location.href = '/login'} data-testid="hero-google-login-btn" className="cursor-pointer group text-black relative inline-flex items-center gap-3 overflow-hidden rounded-full bg-white px-4 py-3.5 text-sm font-semibold text-ink-950 transition-transform duration-300 hover:-translate-y-0.5 hover:shadow-glow" >
+                            <div onClick={() => window.location.href = '/login'} data-testid="hero-google-login-btn" className="cursor-pointer group text-black relative inline-flex items-center gap-3 overflow-hidden rounded-md bg-white px-4 py-3.5 text-sm font-semibold text-ink-950 transition-transform duration-300 hover:-translate-y-0.5 hover:shadow-glow" >
                                 Login Now
+                                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                            </div>
+                            <div onClick={() => handleSubmit()} data-testid="hero-google-login-btn" className="cursor-pointer group text-black relative inline-flex items-center gap-3 overflow-hidden rounded-md bg-[#9333ea] px-4 py-3.5 text-sm font-semibold text-white transition-transform duration-300 hover:-translate-y-0.5 hover:shadow-glow" >
+                                Demo Login
                                 <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                             </div>
                             <div className='absolute opacity-0  '>

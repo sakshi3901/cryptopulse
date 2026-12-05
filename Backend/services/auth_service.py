@@ -6,9 +6,9 @@ from datetime import datetime, timedelta, timezone
 load_dotenv()
 
 GOOGLE_CLIENT_ID = os.getenv('google_client_id')
-SECRET_KEY = "ASDRGFEWLPK"
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 180
+SECRET_KEY = os.getenv('SECRET_KEY')
+ALGORITHM = os.getenv('ALGORITHM')
+ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
 def create_access_token(user_id: int):
     expire = datetime.now(timezone.utc) + timedelta(

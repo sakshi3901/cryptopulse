@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Header
 from services.auth_service import create_access_token
 from pydantic import BaseModel, EmailStr
 from sqlalchemy.orm import Session
@@ -6,8 +6,13 @@ from passlib.context import CryptContext
 from models.auth import User
 from databases.connection import engine, get_db, Base
 from schemas.auth import UserRegister, UserLogin
+from jose import jwt, JWTError, ExpiredSignatureError
+import os
 
 router = APIRouter()
+
+JWT_SECRET = os.getenv('SECRET_KEY')
+ALGORITHM = os.getenv('ALGORITHM')
 
 # Create Database Table
 Base.metadata.create_all(bind=engine)
@@ -68,6 +73,32 @@ def login_user(data: UserLogin, db: Session = Depends(get_db)):
 
     return {
         "message": "Login successful",
+        "access_token": access_token,
+        "token_type": "bearer"
+    }
+
+@router.get('/revalidate')
+def revalidate_token(authorization: str = Header(None)):
+
+    # Check authorization header
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="No token provided")
+
+    token = authorization.split(" ", 1)[1]
+
+    # Verify JWT
+    payload = jwt.decode( token, JWT_SECRET, algorithms=[ALGORITHM])
+
+    user_id = payload.get("sub")
+
+    if not user_id:
+        raise HTTPException( status_code=401, detail="Invalid token payload")
+
+    # Generate JWT token
+    access_token = create_access_token(user_id)
+
+    return {
+        "message": "successful",
         "access_token": access_token,
         "token_type": "bearer"
     }

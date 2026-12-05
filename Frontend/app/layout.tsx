@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Plus_Jakarta_Sans, Outfit } from "next/font/google";
 import "./globals.css";
 import { Toast } from '@heroui/react';
+import GlobalApiInterval from '@/Components/Elements/Revalidate'
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -43,6 +44,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col dark px-10">
         <Toast.Provider />
+        <GlobalApiInterval />
         {children}
       </body>
     </html>

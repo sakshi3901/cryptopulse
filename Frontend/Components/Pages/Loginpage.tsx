@@ -69,7 +69,7 @@ export default function LoginPage() {
 
             if (!response.ok) {
                 setError("Signup failed");
-                throw new Error(data.message || "Signup failed");
+                throw new Error(data.detail || "Signup failed");
             }
 
             setLoading(true);
@@ -86,7 +86,7 @@ export default function LoginPage() {
                     confirmPassword: "",
                 })
             }
-            Cookies.set('lt', data.token)
+            Cookies.set('lt', data.access_token)
             window.location.href = "/home"
         } catch (err: unknown) {
             setError(
