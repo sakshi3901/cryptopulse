@@ -4,12 +4,12 @@ from fastapi.concurrency import run_in_threadpool
 from webSocket.manager import manager
 from services.cryptoData import CandleData
 from redis_client.client import redis_client
-from services.auth_service import verify_jwt
+from services.auth_service import verify_jwt, verify_ws_jwt
 
 router = APIRouter(dependencies=[Depends(verify_jwt)])
 
 @router.websocket("/ws")
-async def websocket_endpoint(websocket: WebSocket):
+async def websocket_endpoint(websocket: WebSocket, user=Depends(verify_ws_jwt)):
     await manager.connect(websocket)
     try:
         while True:

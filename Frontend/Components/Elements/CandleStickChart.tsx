@@ -61,7 +61,7 @@ export default function CandleStickChart({ chartData, selectedSym }: CandleStick
 
         candleSeries.setData(chartData)
 
-        const ws = new WebSocket(ws_url + `/live/ws?token=${encodeURIComponent("Bearer " + token)}`);
+        const ws = new WebSocket(ws_url + `/live/ws?token=${token}`);
 
         ws.onopen = () => {
             console.log("WebSocket connected");
