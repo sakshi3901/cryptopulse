@@ -45,20 +45,12 @@ def verify_jwt(authorization: str = Header(None)):
 
 async def verify_ws_jwt(websocket: WebSocket):
 
-    authorization = websocket.headers.get("authorization")
+    authorization = websocket.query_params.get("token")
 
     if not authorization:
-        authorization = websocket.query_params.get("token")
+        raise WebSocketException(code=1008)
 
-    if not authorization:
-        raise WebSocketException(
-            code=status.WS_1008_POLICY_VIOLATION
-        )
-
-    if authorization.startswith("Bearer "):
-        token = authorization.split(" ", 1)[1]
-    else:
-        token = authorization
+    token = authorization.removeprefix("Bearer ").strip()
 
     try:
         payload = jwt.decode(
