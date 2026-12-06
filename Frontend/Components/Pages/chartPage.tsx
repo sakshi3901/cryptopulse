@@ -3,6 +3,7 @@ import CandleStickChart from '@/Components/Elements/CandleStickChart'
 import { useEffect, useRef, useState } from 'react';
 import type { CandlestickData, UTCTimestamp } from "lightweight-charts";
 import { Label, ListBox, Select } from "@heroui/react";
+import Cookies from 'js-cookie';
 import type { Key } from "@heroui/react";
 
 type CandleStickData = CandlestickData<UTCTimestamp> & {
@@ -23,8 +24,16 @@ export default function ChartPage() {
     const symbols = ["BTCUSD", "ETHUSD", "SOLUSD"]
 
     const getData = async () => {
+        const token = Cookies.get('lt')
         try {
-            const response = await fetch(root_url + `/live/chart/${selectedSym}`,
+            const response = await fetch(root_url + `/live/chart/${selectedSym}`, {
+                method: "GET",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                },
+                cache: "no-store",
+            }
             );
 
             if (!response.ok) {

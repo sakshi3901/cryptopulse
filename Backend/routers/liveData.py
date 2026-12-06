@@ -1,11 +1,12 @@
 import json
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Depends
 from fastapi.concurrency import run_in_threadpool
 from webSocket.manager import manager
 from services.cryptoData import CandleData
 from redis_client.client import redis_client
+from services.auth_service import verify_jwt
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(verify_jwt)])
 
 @router.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):

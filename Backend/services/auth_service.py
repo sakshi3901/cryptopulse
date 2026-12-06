@@ -31,14 +31,13 @@ def create_access_token(user_id: int):
 
 
 def verify_jwt(authorization: str = Header(None)):
-    if not authorization:
-        raise HTTPException( status_code=401, detail="Authorization token missing")
+    # Check authorization header
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="No token provided")
+    
 
     try:
-        scheme, token = authorization.split()
-
-        if scheme.lower() != "bearer":
-            raise ValueError("Invalid scheme")
+        token = authorization.split(" ", 1)[1]
 
         payload = jwt.decode( token, SECRET_KEY, algorithms=[ALGORITHM])
 
