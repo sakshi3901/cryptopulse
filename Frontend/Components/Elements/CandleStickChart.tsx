@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { createChart, ColorType, CandlestickSeries, UTCTimestamp, CandlestickData } from "lightweight-charts";
+import Cookies from "js-cookie";
 
 type CandleStickData = CandlestickData<UTCTimestamp> & {
     time: number | string;
@@ -19,6 +20,7 @@ export default function CandleStickChart({ chartData, selectedSym }: CandleStick
     const containerRef = useRef<HTMLDivElement>(null);
     const root_url = process.env.NEXT_PUBLIC_ROOT_URL
     const ws_url = root_url?.replace(/^https?/, 'wss')
+    const token = Cookies.get('lt')
 
     useEffect(() => {
         if (!containerRef.current) return;
@@ -59,7 +61,7 @@ export default function CandleStickChart({ chartData, selectedSym }: CandleStick
 
         candleSeries.setData(chartData)
 
-        const ws = new WebSocket(ws_url + "/live/ws");
+        const ws = new WebSocket(ws_url + `/live/ws?token=${encodeURIComponent("Bearer " + token)}`);
 
         ws.onopen = () => {
             console.log("WebSocket connected");
