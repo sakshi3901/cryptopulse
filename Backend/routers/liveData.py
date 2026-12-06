@@ -6,10 +6,11 @@ from services.cryptoData import CandleData
 from redis_client.client import redis_client
 from services.auth_service import verify_jwt, verify_ws_jwt
 
-router = APIRouter(dependencies=[Depends(verify_jwt)])
+router = APIRouter()
 
 @router.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket, user=Depends(verify_ws_jwt)):
+    print("WEBSOCKET AUTH SUCCESS:", user)
     await manager.connect(websocket)
     try:
         while True:
@@ -28,7 +29,7 @@ async def websocket_endpoint(websocket: WebSocket, user=Depends(verify_ws_jwt)):
     finally:
         manager.disconnect(websocket)
 
-@router.get("/chart/{symbol}")
+@router.get("/chart/{symbol}",dependencies=[Depends(verify_jwt)])
 async def chart_data(symbol: str):
     key = f"chart:{symbol}"
     cached = await redis_client.get(key)

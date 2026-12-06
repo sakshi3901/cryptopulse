@@ -46,6 +46,7 @@ def verify_jwt(authorization: str = Header(None)):
 async def verify_ws_jwt(websocket: WebSocket):
 
     token = websocket.query_params.get("token")
+    print(token)
 
     if not token:
         raise WebSocketException(code=1008)
@@ -59,7 +60,6 @@ async def verify_ws_jwt(websocket: WebSocket):
 
         return payload
 
-    except (JWTError, ValueError):
-        raise WebSocketException(
-            code=status.WS_1008_POLICY_VIOLATION
-        )
+    except JWTError as e:
+        print("WS auth failed:", type(e).__name__, "| key loaded:", SECRET_KEY is not None, "| alg:", ALGORITHM)
+        raise WebSocketException(code=status.WS_1008_POLICY_VIOLATION)

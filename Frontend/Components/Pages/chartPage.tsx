@@ -50,7 +50,7 @@ export default function ChartPage() {
     }
 
     useEffect(() => {
-        getData()
+        // getData()
     }, [selectedSym])
 
     return (
