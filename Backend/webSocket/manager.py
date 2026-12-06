@@ -1,5 +1,8 @@
 from fastapi import WebSocket
 import threading
+import asyncio
+
+SEND_TIMEOUT = 2 # seconds
 
 class ConnectionManager:
     def __init__(self):
@@ -21,27 +24,24 @@ class ConnectionManager:
             if websocket in self.active_connections:
                 del self.active_connections[websocket]
 
-    async def send_personal_message(self, message: str, websocket: WebSocket):
-        await websocket.send_text(message)
-
     async def broadcast(self, data: dict):
-        disconnected = []
+        symbol = data["symbol"]
 
-        symbol = data['symbol']
-        
         with self.lock:
-            connections = dict(self.active_connections)
+            targets = [
+                ws for ws, sub in self.active_connections.items() if sub == symbol
+            ]
+        if not targets:
+            return
 
-        for connection, subscribed_symbol in connections.items():
-             
-            try:
-                if subscribed_symbol == symbol:
-                    await connection.send_json(data)
-            except Exception:
-                disconnected.append(connection)
+        results = await asyncio.gather(
+            *(asyncio.wait_for(ws.send_json(data), SEND_TIMEOUT) for ws in targets),
+            return_exceptions=True,
+        )
 
-        for connection in disconnected:
-            self.disconnect(connection)
+        for ws, result in zip(targets, results):
+            if isinstance(result, Exception):
+                self.disconnect(ws)
 
 
 manager = ConnectionManager()

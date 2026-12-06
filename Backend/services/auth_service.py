@@ -1,7 +1,8 @@
-from jose import jwt
+from jose import jwt, JWTError
 import os
 from dotenv import load_dotenv
 from datetime import datetime, timedelta, timezone
+from fastapi import Header, HTTPException
 
 load_dotenv()
 
@@ -27,4 +28,22 @@ def create_access_token(user_id: int):
     )
 
     return token
+
+
+def verify_jwt(authorization: str = Header(None)):
+    if not authorization:
+        raise HTTPException( status_code=401, detail="Authorization token missing")
+
+    try:
+        scheme, token = authorization.split()
+
+        if scheme.lower() != "bearer":
+            raise ValueError("Invalid scheme")
+
+        payload = jwt.decode( token, SECRET_KEY, algorithms=[ALGORITHM])
+
+        return payload
+
+    except (JWTError, ValueError):
+        raise HTTPException( status_code=401, detail="Invalid or expired token")
     

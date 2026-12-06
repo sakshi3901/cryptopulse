@@ -14,6 +14,6 @@ def CandleData(symbol):
     
     r = requests.get('https://api.india.delta.exchange/v2/history/candles', params={
         'resolution': '1m',  'symbol': symbol,  'start': endtime,  'end': startTime
-        }, headers = headers)
+        }, headers = headers, timeout=10)
     
     return r.json()

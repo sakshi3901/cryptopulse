@@ -1,6 +1,5 @@
 from fastapi import APIRouter, HTTPException, Depends, Header
 from services.auth_service import create_access_token
-from pydantic import BaseModel, EmailStr
 from sqlalchemy.orm import Session
 from passlib.context import CryptContext
 from models.auth import User
@@ -14,9 +13,6 @@ router = APIRouter()
 JWT_SECRET = os.getenv('SECRET_KEY')
 ALGORITHM = os.getenv('ALGORITHM')
 
-# Create Database Table
-Base.metadata.create_all(bind=engine)
-
 # Configure password hashing
 pwd_context = CryptContext(schemes=["bcrypt"],deprecated="auto")
 
@@ -29,7 +25,7 @@ def register_user(data:UserRegister, db: Session = Depends(get_db)):
     ).first()
 
     if existing_user:
-        raise HTTPException(status_code=409, details="Email already registered") 
+        raise HTTPException(status_code=409, detail="Email already registered") 
 
     hashed_password = pwd_context.hash(data.password)
 
@@ -80,25 +76,30 @@ def login_user(data: UserLogin, db: Session = Depends(get_db)):
 @router.get('/revalidate')
 def revalidate_token(authorization: str = Header(None)):
 
-    # Check authorization header
-    if not authorization or not authorization.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="No token provided")
+    try:
 
-    token = authorization.split(" ", 1)[1]
+        # Check authorization header
+        if not authorization or not authorization.startswith("Bearer "):
+            raise HTTPException(status_code=401, detail="No token provided")
 
-    # Verify JWT
-    payload = jwt.decode( token, JWT_SECRET, algorithms=[ALGORITHM])
+        token = authorization.split(" ", 1)[1]
 
-    user_id = payload.get("sub")
+        # Verify JWT
+        payload = jwt.decode( token, JWT_SECRET, algorithms=[ALGORITHM])
 
-    if not user_id:
-        raise HTTPException( status_code=401, detail="Invalid token payload")
+        user_id = payload.get("sub")
 
-    # Generate JWT token
-    access_token = create_access_token(user_id)
+        if not user_id:
+            raise HTTPException( status_code=401, detail="Invalid token payload")
 
-    return {
-        "message": "successful",
-        "access_token": access_token,
-        "token_type": "bearer"
-    }
+        # Generate JWT token
+        access_token = create_access_token(user_id)
+
+        return {
+            "message": "successful",
+            "access_token": access_token,
+            "token_type": "bearer"
+        }
+
+    except Exception:
+        raise HTTPException(status_code=500, detail="Registration failed")
