@@ -35,7 +35,7 @@ Next.js frontend      PostgreSQL
 |---|---|
 | Frontend | Next.js, TypeScript, Lightweight Chart|
 | Backend | Python FastAPI |
-| Database | PostgreSQL |
+| Database | PostgreSQL | Redis |
 | Realtime | WebSocket |
 | Auth | JWT (email and password) |
 | Deployment | Vercel (frontend), Render (backend), Docker |
@@ -48,19 +48,20 @@ Next.js frontend      PostgreSQL
 ## Project status
 
 Done:
-- [x] Live candlestick chart over WebSocket
-- [x] Email/password authentication with JWT
-- [x] Dockerfile
+- Live candlestick chart over WebSocket
+- Email/password authentication with JWT
+- Dockerfile
+- Refresh-token rotation and revocation
+- strict CORS, input validation
+- Public demo mode (direct login)
+- WebSocket reconnect 
 
 In progress:
-- [ ] Refresh-token rotation and revocation
-- [ ] Rate limiting on login and register, strict CORS, input validation
+- [ ] Rate limiting on login and register
 - [ ] Automated tests (expired and tampered tokens, users cannot read each other's data)
-- [ ] Public demo mode (no login)
 
 Planned:
 - [ ] Price alerts: a worker checks each live tick against stored alerts and notifies the user exactly once
-- [ ] WebSocket reconnect with exponential backoff
 
 ## Run it locally
 
@@ -73,13 +74,6 @@ cd cryptopulse
 cp .env.example .env
 
 # 3. Start
-```
-
-Environment variables (names only):
-
-```
-DATABASE_URL=
-JWT_SECRET=
 ```
 
 ## Security notes
