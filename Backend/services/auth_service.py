@@ -46,7 +46,6 @@ def verify_jwt(authorization: str = Header(None)):
 async def verify_ws_jwt(websocket: WebSocket):
 
     token = websocket.query_params.get("token")
-    print(token)
 
     if not token:
         raise WebSocketException(code=1008)

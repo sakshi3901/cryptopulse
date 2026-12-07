@@ -10,7 +10,6 @@ router = APIRouter()
 
 @router.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket, user=Depends(verify_ws_jwt)):
-    print("WEBSOCKET AUTH SUCCESS:", user)
     await manager.connect(websocket)
     try:
         while True:

@@ -47,7 +47,6 @@ async def startup_event():
     # Local dev only: run ingestion inside the API process.
     # In production, run worker.py as a separate service instead.
     if os.getenv("RUN_INGESTION", "false").lower() == "true":
-        from webSocket.delta import start_websocket
         loop = asyncio.get_running_loop()
         threading.Thread(target=start_websocket, args=(loop,), daemon=True).start()
 
